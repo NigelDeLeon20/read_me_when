@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AG4WO35LXDZVjOINxTHKIb05VSXUbOh637AAaenkmuA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read Me When</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#3f2a1d;--soft:#735a48;--line:#e6d3a3;--gold:#c9a227;--deep:#4a2f1f;--on-deep:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Figtree,system-ui,sans-serif}
+[hidden]{display:none!important}
+h1,h2,h3,.verse{font-family:Newsreader,Georgia,serif;text-wrap:balance}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);margin:0 0 1.5rem;font-weight:600;text-align:center}
+.wrap{max-width:1180px;margin:auto;padding-inline:20px}
+header{position:sticky;top:0;z-index:5;background:#fff;color:var(--deep);border-bottom:2px solid var(--deep)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-block:14px}
+header b{font:600 1.4rem Newsreader,Georgia,serif}
+nav{display:flex;gap:20px}
+nav a{color:inherit;text-decoration:none}
+nav a:hover{text-decoration:underline;text-decoration-color:var(--gold)}
+section{padding-block:72px;scroll-margin-top:60px}
+.home{min-height:calc(100vh - 60px);display:grid;grid-template-columns:1fr 1fr;gap:80px;align-content:start;padding-top:80px}
+h1{font-size:clamp(3.4rem,9vw,6.4rem);line-height:1;margin:0;font-weight:600}
+.rule{height:4px;width:160px;background:var(--gold);border-radius:4px;margin:24px 0}
+.lead{font-size:1.2rem;color:var(--soft);max-width:30ch}
+.daily{min-width:0;align-self:center}
+.daily h3{margin:0 0 8px;font-size:1.3rem}
+.daily p{margin:0;font-weight:700}
+.daily #daily{font:italic clamp(1.5rem,3vw,2.1rem)/1.45 Newsreader,Georgia,serif;margin-bottom:12px;text-wrap:balance}
+button,.btn{font:500 1rem Figtree,system-ui,sans-serif;cursor:pointer;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 20px;text-decoration:none}
+button:hover{border-color:var(--gold)}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.primary{display:inline-block;background:var(--deep);border-color:var(--deep);color:var(--on-deep);padding:16px 34px;font-weight:700}
+.moods{position:relative;max-width:860px;height:390px;margin:0 auto 48px}
+.moods button{position:absolute;transform:translate(-50%,-50%);min-width:150px;padding:16px 22px;left:var(--x);top:var(--y);background:var(--c);border-color:var(--gold);color:#3f2a1d}
+.moods button.any{background:var(--deep);color:var(--on-deep);min-width:200px;font-weight:700}
+.moods button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+header b,header nav a{color:var(--deep)}
+.panel{--c:#f3e3b0;min-height:380px;border-radius:32px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px;padding:48px 24px;color:#3f2a1d;background:radial-gradient(ellipse at 50% 115%,color-mix(in srgb,var(--c) 55%,#fff) 0,transparent 68%),#fff;border:1px solid var(--line)}
+.verse{font-size:clamp(1.5rem,3.2vw,2.3rem);line-height:1.4;max-width:34ch;margin:0;overflow-wrap:anywhere}
+.ref{margin:0;font-weight:700}
+.tag{margin:0;color:#3f2a1d}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.bar [aria-pressed=true]{background:var(--deep);color:var(--on-deep)}
+ul{list-style:none;padding:0;margin:0 auto;max-width:820px;display:grid;gap:14px}
+li{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 26px}
+li p{margin:0 0 10px}
+li small{color:var(--soft)}
+li .actions{justify-content:flex-start;margin-top:10px}
+li button{padding:6px 16px;font-size:.9rem}
+.empty,.note{text-align:center;color:var(--soft)}
+.about{max-width:640px;text-align:center;margin:auto}
+footer{text-align:center;color:var(--soft);padding:30px 20px;font-size:.9rem;border-top:1px solid var(--line)}
+@media(max-width:760px){
+ .home{grid-template-columns:1fr;gap:40px;padding-top:48px;min-height:0}
+ .moods{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .moods button{position:static;transform:none;min-width:0}
+ .moods button.any{grid-column:1/-1;order:-1}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+html,body{overflow-x:clip}
+#glow{position:relative}
+#glow::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-2;background:linear-gradient(180deg,#fff 0%,#fffdf0 15%,#fff6cc 35%,#fbeeb8 50%,#fff6cc 65%,#fffdf0 85%,#fff 100%)}
+#home .lead{color:var(--ink)}
+#home .rule{background:var(--deep)}
+.moods button[data-m=Sad]{color:#fff}
+#home .rule{background:var(--gold)}
+.home{row-gap:24px}
+.home h1{line-height:.95;white-space:nowrap;font-size:clamp(3.6rem,9vw,7.8rem);grid-column:1/-1}
+.home{padding-top:clamp(120px,24vh,240px)}
+.home h1{position:relative;top:calc(-1 * var(--lift));--lift:56px}
+.home .baseline::before{top:var(--lift)}
+@media(max-width:760px){.home{padding-top:96px}.home h1{--lift:32px;font-size:min(3.6rem,13vw)}}
+.baseline{display:inline-block;width:0;height:0;position:relative}
+.baseline::before{content:"";position:absolute;left:-100vw;width:200vw;top:0;height:8px;background:#ffc800;z-index:-1}
+main{position:relative;isolation:isolate}
+main::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:8px;background:#ffc800;z-index:-1}
+.home{grid-template-rows:auto 1fr;align-content:stretch}
+.daily{grid-column:2;grid-row:2;align-self:end;justify-self:end;max-width:460px}
+.intro{grid-column:1}
+.intro .lead{margin-top:0}
+@media(max-width:760px){.home{grid-template-rows:none}.daily{grid-column:1;grid-row:auto;order:3;justify-self:start;padding-top:16px}}
+.fine{text-align:left;font-size:.8rem;line-height:1.5;color:var(--soft);margin-top:32px}
+.fine h3{font-size:.9rem;margin:0 0 4px;color:var(--ink)}
+.fine p{margin:0}
+footer .fine{margin:0 0 24px}
+.popup{width:min(460px,calc(100vw - 32px));max-height:80vh;overflow:auto;border:2px solid var(--gold);border-radius:20px;padding:24px;background:#fff;color:var(--ink);text-align:left;font-size:.9rem;line-height:1.55}
+.popup::backdrop{background:rgb(63 42 29/.45)}
+.popup h3{margin:0 0 8px;font-size:1.2rem}
+.fine button,.popup button{font-size:.85rem;padding:6px 16px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>Read Me When</b><nav><a href="#home">Home</a><a href="#generate">Verses</a><a href="#history">History</a><a href="#about">About</a></nav></div></header>
+<main class="wrap">
+<div id="glow">
+<section id="home" class="home">
+  <h1>Read Me When<span class="baseline" aria-hidden="true"></span></h1>
+  <div class="daily">
+    <h3>Verse of the day</h3><p id="daily" aria-live="polite"></p><p id="dailyRef"></p>
+  </div>
+  <div class="intro">
+    <p class="lead">A verse for whatever you are carrying today.</p>
+    <a class="btn primary" href="#generate">Get a verse</a>
+  </div>
+</section>
+<section id="generate">
+  <h2>How are you feeling?</h2>
+  <div class="moods" id="moods"></div>
+  <div class="panel" id="panel" aria-live="polite">
+    <p class="verse" id="verse">Choose a mood, or press “Random”.</p>
+    <p class="ref" id="ref"></p>
+    <p class="tag" id="tag"></p>
+    <div class="actions" id="actions" hidden><button id="again">Another verse</button><button id="copy">Copy</button><button id="fav">Add to favorites</button></div>
+  </div>
+</section>
+</div>
+<section id="history">
+  <h2>Your history</h2>
+  <div class="bar"><button id="all" aria-pressed="true">All</button><button id="only" aria-pressed="false">Favorites</button><button id="clear">Clear history</button></div>
+  <div class="bar" id="confirm" hidden><span>Delete all history, including favorites?</span><button id="yes">Yes, delete</button><button id="no">Keep it</button></div>
+  <p class="empty" id="empty"></p>
+  <ul id="list"></ul>
+</section>
+<section id="about" class="about">
+  <h2>About Read Me When</h2>
+  <p>Read Me When gives you a Bible verse, either at random or chosen for how you feel. Mood verses come from a hand-picked list. “Random” can return any verse in the Bible, so some will make more sense when you read the whole chapter.</p>
+  <div class="fine"><button type="button" popovertarget="disclaimer">Disclaimer</button></div>
+<div class="popup" id="disclaimer" popover aria-labelledby="disclaimer-title"><h3 id="disclaimer-title">Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p><button type="button" popovertarget="disclaimer" popovertargetaction="hide">Close</button></div>
+</section>
+<footer>
+<div class="fine"><button type="button" popovertarget="privacy">Privacy notice</button></div>
+<div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><p>Read Me When has no accounts and does not ask for your name or email. Your history, moods and favorites are saved only in this browser, and “Clear history” deletes them. To load fonts and random verses, your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address. This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</p><button type="button" popovertarget="privacy" popovertargetaction="hide">Close</button></div>
+Verses from the World English Bible (public domain). “Random” uses bible-api.com when online.</footer>
+</main>
+<script>
+const API='https://bible-api.com/';
+// World English Bible (public domain)
+const VERSES={"Psalm 118:24":"This is the day that Yahweh has made. We will rejoice and be glad in it!",
+"Philippians 4:4":"Rejoice in the Lord always! Again I will say, “Rejoice!”",
+"Proverbs 17:22":"A cheerful heart makes good medicine, but a crushed spirit dries up the bones.",
+"Psalm 16:11":"You will show me the path of life. In your presence is fullness of joy. In your right hand there are pleasures forever more.",
+"James 1:17":"Every good gift and every perfect gift is from above, coming down from the Father of lights, with whom can be no variation, nor turning shadow.",
+"Psalm 126:3":"Yahweh has done great things for us, and we are glad.",
+"Romans 15:13":"Now may the God of hope fill you with all joy and peace in believing, that you may abound in hope, in the power of the Holy Spirit.",
+"Psalm 100:1-2":"Shout for joy to Yahweh, all you lands! Serve Yahweh with gladness. Come before his presence with singing.",
+"Psalm 37:4":"Also delight yourself in Yahweh, and he will give you the desires of your heart.",
+"Zephaniah 3:17":"Yahweh, your God, is among you, a mighty one who will save. He will rejoice over you with joy. He will calm you in his love. He will rejoice over you with singing.",
+"Psalm 34:18":"Yahweh is near to those who have a broken heart, and saves those who have a crushed spirit.",
+"Matthew 5:4":"Blessed are those who mourn, for they shall be comforted.",
+"Revelation 21:4":"He will wipe away every tear from their eyes. Death will be no more; neither will there be mourning, nor crying, nor pain, any more. The first things have passed away.”",
+"Psalm 30:5":"For his anger is but for a moment. His favor is for a lifetime. Weeping may stay for the night, but joy comes in the morning.",
+"Psalm 147:3":"He heals the broken in heart, and binds up their wounds.",
+"John 16:22":"Therefore you now have sorrow, but I will see you again, and your heart will rejoice, and no one will take your joy away from you.",
+"2 Corinthians 1:3-4":"Blessed be the God and Father of our Lord Jesus Christ, the Father of mercies and God of all comfort; who comforts us in all our affliction, that we may be able to comfort those who are in any affliction, through the comfort with which we ourselves are comforted by God.",
+"Psalm 42:11":"Why are you in despair, my soul? Why are you disturbed within me? Hope in God! For I shall still praise him, the saving help of my countenance, and my God.",
+"1 Thessalonians 5:18":"In everything give thanks, for this is the will of God in Christ Jesus toward you.",
+"Psalm 107:1":"Give thanks to Yahweh, for he is good, for his loving kindness endures forever.",
+"Psalm 100:4":"Enter into his gates with thanksgiving, into his courts with praise. Give thanks to him, and bless his name.",
+"Colossians 3:15":"And let the peace of God rule in your hearts, to which also you were called in one body; and be thankful.",
+"Psalm 9:1":"I will give thanks to Yahweh with my whole heart. I will tell of all your marvelous works.",
+"Psalm 136:1":"Give thanks to Yahweh, for he is good; for his loving kindness endures forever.",
+"1 Chronicles 16:34":"Oh give thanks to Yahweh, for he is good, for his loving kindness endures forever.",
+"Psalm 103:2":"Praise Yahweh, my soul, and don’t forget all his benefits;",
+"Colossians 3:17":"Whatever you do, in word or in deed, do all in the name of the Lord Jesus, giving thanks to God the Father, through him.",
+"James 1:19-20":"So, then, my beloved brothers, let every man be swift to hear, slow to speak, and slow to anger; for the anger of man doesn’t produce the righteousness of God.",
+"Ephesians 4:26":"“Be angry, and don’t sin.” Don’t let the sun go down on your wrath,",
+"Proverbs 15:1":"A gentle answer turns away wrath, but a harsh word stirs up anger.",
+"Psalm 37:8":"Cease from anger, and forsake wrath. Don’t fret, it leads only to evildoing.",
+"Proverbs 14:29":"He who is slow to anger has great understanding, but he who has a quick temper displays folly.",
+"Proverbs 29:11":"A fool vents all of his anger, but a wise man brings himself under control.",
+"Ecclesiastes 7:9":"Don’t be hasty in your spirit to be angry, for anger rests in the bosom of fools.",
+"Ephesians 4:31-32":"Let all bitterness, wrath, anger, outcry, and slander, be put away from you, with all malice. And be kind to one another, tender hearted, forgiving each other, just as God also in Christ forgave you.",
+"Colossians 3:13":"bearing with one another, and forgiving each other, if any man has a complaint against any; even as Christ forgave you, so you also do.",
+"Philippians 4:6-7":"In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God. And the peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus.",
+"1 Peter 5:7":"casting all your worries on him, because he cares for you.",
+"Matthew 6:34":"Therefore don’t be anxious for tomorrow, for tomorrow will be anxious for itself. Each day’s own evil is sufficient.",
+"Isaiah 41:10":"Don’t you be afraid, for I am with you. Don’t be dismayed, for I am your God. I will strengthen you. Yes, I will help you. Yes, I will uphold you with the right hand of my righteousness.",
+"Psalm 94:19":"In the multitude of my thoughts within me, your comforts delight my soul.",
+"John 14:27":"Peace I leave with you. My peace I give to you; not as the world gives, give I to you. Don’t let your heart be troubled, neither let it be fearful.",
+"Psalm 56:3":"When I am afraid, I will put my trust in you.",
+"2 Timothy 1:7":"For God didn’t give us a spirit of fear, but of power, love, and self-control.",
+"Psalm 55:22":"Cast your burden on Yahweh, and he will sustain you. He will never allow the righteous to be moved.",
+"Deuteronomy 31:8":"Yahweh himself is who goes before you. He will be with you. He will not fail you nor forsake you. Don’t be afraid. Don’t be discouraged.”",
+"Matthew 28:20":"teaching them to observe all things that I commanded you. Behold, I am with you always, even to the end of the age.” Amen.",
+"Hebrews 13:5":"Be free from the love of money, content with such things as you have, for he has said, “I will in no way leave you, neither will I in any way forsake you.”",
+"Psalm 27:10":"When my father and my mother forsake me, then Yahweh will take me up.",
+"Isaiah 43:2":"When you pass through the waters, I will be with you; and through the rivers, they will not overflow you. When you walk through the fire, you will not be burned, and flame will not scorch you.",
+"John 14:18":"I will not leave you orphans. I will come to you.",
+"Joshua 1:9":"Haven’t I commanded you? Be strong and courageous. Don’t be afraid. Don’t be dismayed, for Yahweh your God is with you wherever you go.”",
+"Psalm 139:9-10":"If I take the wings of the dawn, and settle in the uttermost parts of the sea; Even there your hand will lead me, and your right hand will hold me.",
+"Psalm 25:16":"Turn to me, and have mercy on me, for I am desolate and afflicted.",
+"Matthew 11:28":"“Come to me, all you who labor and are heavily burdened, and I will give you rest.",
+"Isaiah 40:31":"But those who wait for Yahweh will renew their strength. They will mount up with wings like eagles. They will run, and not be weary. They will walk, and not faint.",
+"Isaiah 40:29":"He gives power to the weak. He increases the strength of him who has no might.",
+"Psalm 23:2-3":"He makes me lie down in green pastures. He leads me beside still waters. He restores my soul. He guides me in the paths of righteousness for his name’s sake.",
+"Galatians 6:9":"Let us not be weary in doing good, for we will reap in due season, if we don’t give up.",
+"Exodus 33:14":"He said, “My presence will go with you, and I will give you rest.”",
+"Psalm 4:8":"In peace I will both lay myself down and sleep, for you, Yahweh alone, make me live in safety.",
+"2 Corinthians 12:9":"He has said to me, “My grace is sufficient for you, for my power is made perfect in weakness.” Most gladly therefore I will rather glory in my weaknesses, that the power of Christ may rest on me.",
+"Psalm 73:26":"My flesh and my heart fails, but God is the strength of my heart and my portion forever."};
+const MOODS={
+ Happy:{c:'#ffe680',x:'50%',y:'10%',v:'Psalm 118:24|Philippians 4:4|Proverbs 17:22|Psalm 16:11|James 1:17|Psalm 126:3|Romans 15:13|Psalm 100:1-2|Psalm 37:4|Zephaniah 3:17'},
+ Sad:{c:'#4a6391',x:'15%',y:'25%',v:'Psalm 34:18|Matthew 5:4|Revelation 21:4|Psalm 30:5|Psalm 147:3|John 16:22|2 Corinthians 1:3-4|Psalm 42:11'},
+ Thankful:{c:'#f8c8da',x:'85%',y:'25%',v:'1 Thessalonians 5:18|Psalm 107:1|Psalm 100:4|Colossians 3:15|Psalm 9:1|Psalm 136:1|1 Chronicles 16:34|Psalm 103:2|Colossians 3:17'},
+ Angry:{c:'#f3a6a0',x:'17%',y:'57%',v:'James 1:19-20|Ephesians 4:26|Proverbs 15:1|Psalm 37:8|Proverbs 14:29|Proverbs 29:11|Ecclesiastes 7:9|Ephesians 4:31-32|Colossians 3:13'},
+ Anxious:{c:'#bfe3b4',x:'83%',y:'57%',v:'Philippians 4:6-7|1 Peter 5:7|Matthew 6:34|Isaiah 41:10|Psalm 94:19|John 14:27|Psalm 56:3|2 Timothy 1:7|Psalm 55:22'},
+ Lonely:{c:'#c4e4f7',x:'65%',y:'75%',v:'Deuteronomy 31:8|Matthew 28:20|Hebrews 13:5|Psalm 27:10|Isaiah 43:2|John 14:18|Joshua 1:9|Psalm 139:9-10|Psalm 25:16'},
+ Tired:{c:'#d6d4d1',x:'34%',y:'90%',v:'Matthew 11:28|Isaiah 40:31|Isaiah 40:29|Psalm 23:2-3|Galatians 6:9|Exodus 33:14|Psalm 4:8|2 Corinthians 12:9|Psalm 73:26'}
+};
+const $=id=>document.getElementById(id);
+const KEY='graceLineHistory';
+let log=[],current=null,mood='Random',onlyFav=false,busy=false,last='';
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))log=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
+const clean=t=>t.replace(/\s+/g,' ').trim();
+
+async function get(path){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+  try{
+    const r=await fetch(API+path,{signal:ctl.signal});
+    if(!r.ok)throw new Error(r.status===429?'Too many verses at once. Wait half a minute, then try again.':'The Bible service could not send that verse. Try again.');
+    return await r.json();
+  }catch(e){
+    if(e.name==='AbortError'||e instanceof TypeError)throw new Error('Could not reach the Bible service. Check your internet, then try again.');
+    throw e;
+  }finally{clearTimeout(t)}
+}
+const byRef=ref=>({ref,text:VERSES[ref]});
+async function random(){
+  try{const v=(await get('data/web/random')).random_verse;return{ref:`${v.book} ${v.chapter}:${v.verse}`,text:clean(v.text)}}
+  catch(e){const all=Object.keys(VERSES);return byRef(all[Math.floor(Math.random()*all.length)])}
+}
+
+async function generate(name){
+  if(busy)return;
+  busy=true;mood=name;
+  document.querySelectorAll('#moods button').forEach(b=>{b.disabled=true;b.setAttribute('aria-pressed',b.dataset.m===name)});
+  $('again').disabled=true;
+  $('panel').style.setProperty('--c',MOODS[name]?.c||'#f3e3b0');
+  $('verse').textContent='Finding your verse…';$('ref').textContent=$('tag').textContent='';$('actions').hidden=true;
+  $('panel').scrollIntoView({block:'nearest'});
+  try{
+    let v;
+    if(MOODS[name]){
+      const pool=MOODS[name].v.split('|').filter(r=>r!==last);
+      last=pool[Math.floor(Math.random()*pool.length)];
+      v=byRef(last);
+    }else v=await random();
+    current={...v,mood:name,time:Date.now(),fav:false,id:Date.now()+Math.random()};
+    log.unshift(current);
+    let n=0;log=log.filter(e=>e.fav||++n<=200);
+    save();
+    $('verse').textContent=`“${v.text}”`;$('ref').textContent=v.ref;
+    $('tag').textContent=MOODS[name]?`For when you feel ${name.toLowerCase()}`:'A verse picked at random';
+    $('actions').hidden=false;render();
+  }catch(e){
+    current=null;$('verse').textContent=e.message;$('actions').hidden=false;
+  }
+  $('copy').hidden=$('fav').hidden=!current;
+  busy=false;$('again').disabled=false;
+  document.querySelectorAll('#moods button').forEach(b=>b.disabled=false);
+  syncFav();
+}
+async function copy(e,button){
+  const text=`“${e.text}” — ${e.ref} (WEB)`;
+  try{await navigator.clipboard.writeText(text)}
+  catch(err){const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return}
+  const old=button.textContent;button.textContent='Copied';setTimeout(()=>button.textContent=old,1500);
+}
+const syncFav=()=>{$('fav').textContent=current?.fav?'Remove from favorites':'Add to favorites'};
+function toggle(e){e.fav=!e.fav;save();render();syncFav()}
+function el(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n}
+function render(){
+  const rows=log.filter(e=>!onlyFav||e.fav);
+  $('empty').textContent=rows.length?'':onlyFav?'No favorites yet. Add one from a verse you like.':'No verses yet. The ones you receive will appear here.';
+  $('list').replaceChildren(...rows.map(e=>{
+    const li=el('li'),meta=el('small',`${new Date(e.time).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})} · ${e.mood}`);
+    const actions=el('div');actions.className='actions';
+    const c=el('button','Copy'),f=el('button',e.fav?'Remove from favorites':'Add to favorites');
+    c.onclick=()=>copy(e,c);f.onclick=()=>toggle(e);
+    actions.append(c,f);
+    const ref=el('p',e.ref);ref.className='ref';
+    li.append(el('p',`“${e.text}”`),ref,meta,actions);return li;
+  }));
+}
+[['Random',{x:'50%',y:'44%'}],...Object.entries(MOODS)].forEach(([name,m])=>{
+  const b=el('button',name);b.dataset.m=name;b.setAttribute('aria-pressed','false');
+  if(m.c)b.style.setProperty('--c',m.c);else b.className='any';
+  b.style.setProperty('--x',m.x);b.style.setProperty('--y',m.y);
+  b.onclick=()=>generate(name);$('moods').append(b);
+});
+$('again').onclick=()=>generate(mood);
+$('copy').onclick=()=>current&&copy(current,$('copy'));
+$('fav').onclick=()=>current&&toggle(current);
+const view=f=>{onlyFav=f;$('all').setAttribute('aria-pressed',!f);$('only').setAttribute('aria-pressed',f);render()};
+$('all').onclick=()=>view(false);$('only').onclick=()=>view(true);
+$('clear').onclick=()=>{$('confirm').hidden=false};
+$('no').onclick=()=>{$('confirm').hidden=true};
+$('yes').onclick=()=>{log=[];if(current)current.fav=false;save();render();syncFav();$('confirm').hidden=true};
+render();
+
+(async()=>{
+  let v;
+  {
+    const all=Object.values(MOODS).flatMap(m=>m.v.split('|'));
+    const n=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
+    v=byRef(all[n%all.length]);
+  }
+  $('daily').textContent=`“${v.text}”`;$('dailyRef').textContent=v.ref;
+})();
+</script>
+</body>
+</html>
