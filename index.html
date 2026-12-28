@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2SGOmu4Zx+K+vz/fkZXZg2RcUIk6Jf5R0QBOMbcpZTA='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-40xnnornhKBW0WtWgmuxErxIQeaxAuLHFlPESCcs1PA='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -145,6 +145,13 @@ footer .fine{margin:0 0 24px}
  #list li{border-radius:0;border-width:0 0 1px;border-color:var(--gold);padding:16px}
  #list li:first-child{border-top-width:1px}
 }
+/* falling feathers, behind the content */
+#feathers{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#feathers span{position:absolute;top:-80px;animation:fall linear infinite}
+#feathers svg{display:block;width:100%;fill:#d9ab2b;opacity:.28;animation:sway ease-in-out infinite alternate}
+@keyframes fall{to{translate:0 calc(100vh + 160px)}}
+@keyframes sway{from{transform:translateX(-24px) rotate(-35deg)}to{transform:translateX(24px) rotate(35deg)}}
+@media(prefers-reduced-motion:reduce){#feathers{display:none}}
 </style>
 </head>
 <body>
@@ -157,6 +164,7 @@ footer .fine{margin:0 0 24px}
   <button type="button" popovertarget="about-pop">About</button>
 </nav>
 <main class="wrap">
+<div id="feathers" aria-hidden="true"></div>
 <div id="glow">
 <section id="home" class="home">
   <h1>Read Me <br class="m-only">When<span class="baseline" aria-hidden="true"></span></h1>
@@ -386,6 +394,23 @@ const route=()=>{const open=location.hash==='#history';document.body.classList.t
 addEventListener('hashchange',route);route();
 // close the menu after any choice
 $('menu').addEventListener('click',e=>{if(e.target!==$('menu'))$('menu').hidePopover()});
+// Falling feathers
+const SVG='http://www.w3.org/2000/svg';
+for(let i=0,n=innerWidth<=760?8:14;i<n;i++){
+  const f=el('span'),s=document.createElementNS(SVG,'svg'),p=document.createElementNS(SVG,'path');
+  s.setAttribute('viewBox','0 0 24 72');
+  // a soft vane with two notches and a thin quill
+  p.setAttribute('d','M12 2C19 10 22 22 20 34L15 33L19 38C18 47 15 54 12.8 58L12.6 70H11.4L11.2 58C7 52 4 44 4 35L9 37L4 30C3 19 6 9 12 2ZM11.6 12L11.6 56H12.4L12.4 12Z');
+  p.setAttribute('fill-rule','evenodd');
+  s.append(p);f.append(s);
+  const time=18+Math.random()*16;
+  f.style.left=(i+Math.random())/n*100+'%';
+  f.style.width=14+Math.random()*12+'px';
+  f.style.animationDuration=time+'s';
+  f.style.animationDelay=-Math.random()*time+'s';
+  s.style.animationDuration=3+Math.random()*3+'s';
+  $('feathers').append(f);
+}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
