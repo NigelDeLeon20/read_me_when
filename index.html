@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NeDfAk/Qe99E8zm4Wg0jMKjtyYamOswa1gV5yS0p0Zc='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hTDVupo/Jkn/XKUJC930hUzwyhVqm9AWqdi5EMKtU6A='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -98,14 +98,68 @@ footer .fine{margin:0 0 24px}
 .popup::backdrop{background:rgb(63 42 29/.45)}
 .popup h3{margin:0 0 8px;font-size:1.2rem}
 .fine button,.popup button{font-size:.85rem;padding:6px 16px}
+.m-only,#menu{display:none}
+@media(max-width:760px){
+ br.m-only{display:inline}
+ div.m-only{display:block}
+ header,footer,#about,#home .rule,main::after,.baseline::before{display:none}
+ .menubtn{display:block;position:absolute;top:12px;left:12px;z-index:6;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgb(255 255 255/.92)}
+ .menubtn::before,.menubtn::after{content:"";position:absolute;background:var(--gold);border-radius:2px}
+ .menubtn::before{left:21px;top:7px;width:6px;height:34px}
+ .menubtn::after{left:12px;top:16px;width:24px;height:6px}
+ #menu:popover-open{display:flex}
+ #menu{position:fixed;inset:0 auto 0 0;margin:0;width:min(230px,70vw);height:100%;max-height:none;border:0;border-right:3px solid var(--gold);border-radius:0 28px 28px 0;background:#fbf0c9;color:var(--ink);flex-direction:column;gap:4px;padding:80px 10px 24px;translate:-100% 0;transition:translate .25s,overlay .25s allow-discrete,display .25s allow-discrete}
+ #menu:popover-open{translate:0 0}
+ @starting-style{#menu:popover-open{translate:-100% 0}}
+ #menu::backdrop{background:rgb(63 42 29/.3)}
+ #menu a,#menu button{font:500 1.05rem Figtree,system-ui,sans-serif;text-align:left;color:var(--ink);background:none;border:0;border-radius:12px;padding:12px 14px;text-decoration:none}
+ .home{display:flex;flex-direction:column;gap:0;min-height:100vh;min-height:100svh;padding:96px 14px 40px}
+ .home h1{white-space:normal;top:0;font-size:min(4.2rem,17vw);line-height:1.02;margin-bottom:16px}
+ .intro{display:contents}
+ .intro .lead{order:1;margin:0 0 56px;font-size:1.1rem}
+ .daily{order:2;align-self:stretch;max-width:none;padding:0}
+ .daily #daily{font-size:1.3rem;padding-left:24px;margin-top:8px}
+ #dailyRef{padding-left:24px}
+ .intro .btn{order:3;align-self:center;margin-top:auto;border-radius:10px}
+ .home .daily{margin-bottom:40px}
+ #generate{padding-block:40px}
+ #generate h2{font-size:1.5rem}
+ .moods{display:block;position:relative;height:290px;max-width:420px;margin:0 auto 24px}
+ .moods button[data-m]{position:absolute;left:var(--mx);top:var(--my);transform:translate(-50%,-50%);width:96px;min-width:0;height:44px;padding:0;font-weight:700}
+ .moods button.any[data-m]{width:116px;height:50px}
+ .panel{border-radius:16px;min-height:240px;padding:32px 20px}
+ .verse{font-size:1.35rem;font-style:italic}
+ .note-m{margin-top:24px;font-size:.8rem;line-height:1.6;color:var(--soft)}
+ .note-m h3{margin:0 0 6px;font-size:1.05rem;color:var(--ink)}
+ .note-m p{margin:0}
+ #history{display:none}
+ body.hopen{overflow:hidden}
+ body.hopen .menubtn{display:none}
+ body.hopen #history{display:block;position:fixed;inset:0;z-index:4;overflow-y:auto;background:#fff;padding:16px 0 40px}
+ #history h2{font-size:1.5rem;line-height:48px;margin:0 0 -48px}
+ a.back{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin-left:8px;font-size:1.9rem;color:var(--ink);text-decoration:none}
+ #history .bar{padding-inline:12px;margin-bottom:16px;gap:8px}
+ #history .bar button{font-size:.85rem;padding:8px 14px}
+ .empty{padding-inline:24px}
+ #list{gap:0}
+ #list li{border-radius:0;border-width:0 0 1px;border-color:var(--gold);padding:16px}
+ #list li:first-child{border-top-width:1px}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap"><b>Read Me When</b><nav><a href="#home">Home</a><a href="#generate">Verses</a><a href="#history">History</a><a href="#about">About</a></nav></div></header>
+<button type="button" class="menubtn m-only" popovertarget="menu" aria-label="Open menu"></button>
+<nav id="menu" popover aria-label="Menu">
+  <a href="#history">History</a>
+  <button type="button" popovertarget="disclaimer">Disclaimer</button>
+  <button type="button" popovertarget="privacy">Privacy notice</button>
+  <button type="button" popovertarget="about-pop">About</button>
+</nav>
 <main class="wrap">
 <div id="glow">
 <section id="home" class="home">
-  <h1>Read Me When<span class="baseline" aria-hidden="true"></span></h1>
+  <h1>Read Me <br class="m-only">When<span class="baseline" aria-hidden="true"></span></h1>
   <div class="daily">
     <h3>Verse of the day</h3><p id="daily" aria-live="polite"></p><p id="dailyRef"></p>
   </div>
@@ -123,10 +177,12 @@ footer .fine{margin:0 0 24px}
     <p class="tag" id="tag"></p>
     <div class="actions" id="actions" hidden><button id="again">Another verse</button><button id="copy">Copy</button><button id="fav">Add to favorites</button></div>
   </div>
+  <div class="note-m m-only"><h3>Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p></div>
 </section>
 </div>
 <section id="history">
   <h2>Your history</h2>
+  <a class="back m-only" href="#home" aria-label="Back to main page">←</a>
   <div class="bar"><button id="all" aria-pressed="true">All</button><button id="only" aria-pressed="false">Favorites</button><button id="clear">Clear history</button></div>
   <div class="bar" id="confirm" hidden><span>Delete all history, including favorites?</span><button id="yes">Yes, delete</button><button id="no">Keep it</button></div>
   <p class="empty" id="empty"></p>
@@ -136,13 +192,14 @@ footer .fine{margin:0 0 24px}
   <h2>About Read Me When</h2>
   <p>Read Me When gives you a Bible verse, either at random or chosen for how you feel. Mood verses come from a hand-picked list. “Random” can return any verse in the Bible, so some will make more sense when you read the whole chapter.</p>
   <div class="fine"><button type="button" popovertarget="disclaimer">Disclaimer</button></div>
-<div class="popup" id="disclaimer" popover aria-labelledby="disclaimer-title"><h3 id="disclaimer-title">Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p><button type="button" popovertarget="disclaimer" popovertargetaction="hide">Close</button></div>
 </section>
 <footer>
 <div class="fine"><button type="button" popovertarget="privacy">Privacy notice</button></div>
-<div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><p>Read Me When has no accounts and does not ask for your name or email. Your history, moods and favorites are saved only in this browser, and “Clear history” deletes them. To load fonts and random verses, your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address. This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</p><button type="button" popovertarget="privacy" popovertargetaction="hide">Close</button></div>
 Verses from the World English Bible (public domain). “Random” uses bible-api.com when online.</footer>
 </main>
+<div class="popup" id="disclaimer" popover aria-labelledby="disclaimer-title"><h3 id="disclaimer-title">Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p><button type="button" popovertarget="disclaimer" popovertargetaction="hide">Close</button></div>
+<div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><p>Read Me When has no accounts and does not ask for your name or email. Your history, moods and favorites are saved only in this browser, and “Clear history” deletes them. To load fonts and random verses, your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address. This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</p><button type="button" popovertarget="privacy" popovertargetaction="hide">Close</button></div>
+<div class="popup" id="about-pop" popover aria-labelledby="about-title"><h3 id="about-title">About Read Me When</h3><p>Read Me When gives you a Bible verse, either at random or chosen for how you feel. Mood verses come from a hand-picked list. “Random” can return any verse in the Bible, so some will make more sense when you read the whole chapter.</p><p>Verses are from the World English Bible (public domain).</p><button type="button" popovertarget="about-pop" popovertargetaction="hide">Close</button></div>
 <script>
 const API='https://bible-api.com/';
 // World English Bible (public domain)
@@ -297,6 +354,8 @@ function render(){
 [['Random',{x:'50%',y:'44%'}],...Object.entries(MOODS)].forEach(([name,m])=>{
   const b=el('button',name);b.dataset.m=name;b.setAttribute('aria-pressed','false');
   if(m.c)b.style.setProperty('--c',m.c);else b.className='any';
+  const [mx,my]={Happy:[47,22],Thankful:[79,62],Sad:[17,82],Random:[50,135],Anxious:[84,164],Angry:[19,196],Lonely:[68,214],Tired:[40,262]}[name];
+  b.style.setProperty('--mx',mx+'%');b.style.setProperty('--my',my+'px');
   b.style.setProperty('--x',m.x);b.style.setProperty('--y',m.y);
   b.onclick=()=>generate(name);$('moods').append(b);
 });
@@ -319,6 +378,11 @@ render();
   }
   $('daily').textContent=`“${v.text}”`;$('dailyRef').textContent=v.ref;
 })();
+// Phone: history is its own screen, so the phone's back button closes it too
+const route=()=>{const open=location.hash==='#history';document.body.classList.toggle('hopen',open);if(open)$('history').scrollTop=0};
+addEventListener('hashchange',route);route();
+// close the menu after any choice
+$('menu').addEventListener('click',e=>{if(e.target!==$('menu'))$('menu').hidePopover()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
