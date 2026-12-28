@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hTDVupo/Jkn/XKUJC930hUzwyhVqm9AWqdi5EMKtU6A='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2SGOmu4Zx+K+vz/fkZXZg2RcUIk6Jf5R0QBOMbcpZTA='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -183,8 +183,8 @@ footer .fine{margin:0 0 24px}
 <section id="history">
   <h2>Your history</h2>
   <a class="back m-only" href="#home" aria-label="Back to main page">←</a>
-  <div class="bar"><button id="all" aria-pressed="true">All</button><button id="only" aria-pressed="false">Favorites</button><button id="clear">Clear history</button></div>
-  <div class="bar" id="confirm" hidden><span>Delete all history, including favorites?</span><button id="yes">Yes, delete</button><button id="no">Keep it</button></div>
+  <div class="bar"><button id="all" aria-pressed="true">All</button><button id="only" aria-pressed="false">Favorites</button><button id="clear">Clear history</button><button id="clearOther">Clear all but favorites</button></div>
+  <div class="bar" id="confirm" hidden><span id="ask"></span><button id="yes">Yes, delete</button><button id="no">Keep it</button></div>
   <p class="empty" id="empty"></p>
   <ul id="list"></ul>
 </section>
@@ -364,9 +364,12 @@ $('copy').onclick=()=>current&&copy(current,$('copy'));
 $('fav').onclick=()=>current&&toggle(current);
 const view=f=>{onlyFav=f;$('all').setAttribute('aria-pressed',!f);$('only').setAttribute('aria-pressed',f);render()};
 $('all').onclick=()=>view(false);$('only').onclick=()=>view(true);
-$('clear').onclick=()=>{$('confirm').hidden=false};
+let keepFav=false;
+const askClear=keep=>{keepFav=keep;$('ask').textContent=keep?'Delete all history except favorites?':'Delete all history, including favorites?';$('confirm').hidden=false};
+$('clear').onclick=()=>askClear(false);
+$('clearOther').onclick=()=>askClear(true);
 $('no').onclick=()=>{$('confirm').hidden=true};
-$('yes').onclick=()=>{log=[];if(current)current.fav=false;save();render();syncFav();$('confirm').hidden=true};
+$('yes').onclick=()=>{log=keepFav?log.filter(e=>e.fav):[];if(current&&!keepFav)current.fav=false;save();render();syncFav();$('confirm').hidden=true};
 render();
 
 (async()=>{
