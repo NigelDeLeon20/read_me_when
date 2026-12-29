@@ -151,6 +151,9 @@ footer .fine{margin:0 0 24px}
 #feathers svg{display:block;width:100%;fill:#d9ab2b;opacity:.28;animation:sway ease-in-out infinite alternate}
 @keyframes sway{from{transform:translateX(-24px) rotate(-35deg)}to{transform:translateX(24px) rotate(35deg)}}
 @media(prefers-reduced-motion:reduce){#feathers{display:none}}
+.popup ul{list-style:disc;display:block;margin:0 0 16px;padding-left:18px}
+.popup li{display:list-item;background:none;border:0;border-radius:0;padding:0;margin-bottom:8px}
+.popup li::marker{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -205,7 +208,13 @@ footer .fine{margin:0 0 24px}
 Verses from the World English Bible (public domain). “Random” uses bible-api.com when online.</footer>
 </main>
 <div class="popup" id="disclaimer" popover aria-labelledby="disclaimer-title"><h3 id="disclaimer-title">Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p><button type="button" popovertarget="disclaimer" popovertargetaction="hide">Close</button></div>
-<div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><p>Read Me When has no accounts and does not ask for your name or email. Your history, moods and favorites are saved only in this browser, and “Clear history” deletes them. To load fonts and random verses, your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address. We use Cloudflare Web Analytics, which does not use cookies, to count visits and measure page speed. It receives details such as the page visited, your browser, device type and country. This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</p><button type="button" popovertarget="privacy" popovertargetaction="hide">Close</button></div>
+<div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><ul>
+<li><b>Saved on your device.</b> Your history, moods and favorites stay in this browser.</li>
+<li><b>Deleting your data.</b> “Clear history” deletes everything. “Clear all but favorites” keeps your favorites.</li>
+<li><b>Fonts and random verses.</b> Your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address.</li>
+<li><b>Visit counts.</b> We use Cloudflare Web Analytics, which does not use cookies, to count visits and measure page speed. It receives details such as the page visited, your browser, device type and country.</li>
+<li><b>Hosting.</b> This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</li>
+</ul><button type="button" popovertarget="privacy" popovertargetaction="hide">Close</button></div>
 <div class="popup" id="about-pop" popover aria-labelledby="about-title"><h3 id="about-title">About Read Me When</h3><p>Read Me When gives you a Bible verse, either at random or chosen for how you feel. Mood verses come from a hand-picked list. “Random” can return any verse in the Bible, so some will make more sense when you read the whole chapter.</p><p>Verses are from the World English Bible (public domain).</p><button type="button" popovertarget="about-pop" popovertargetaction="hide">Close</button></div>
 <script>
 const API='https://bible-api.com/';
