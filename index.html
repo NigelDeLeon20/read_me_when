@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RSJZ8OEaSI5yMp9L2e6xjt6BzqqNw8rGlbS99VwdiJw='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E8gz83gIIEBdGnAvLrheDVsOvdpGE9bsa+8lhs9GytA='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -406,18 +406,20 @@ function addFeather(y){
   f.style.width=14+Math.random()*12+'px';
   s.style.animationDuration=3+Math.random()*3+'s';
   layer.append(f);
-  feathers.push({f,y,speed:30+Math.random()*30});
+  f.style.translate=`0 ${y}px`;
+  feathers.push({f,y,speed:60+Math.random()*40});
 }
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   let before=performance.now();
   const step=now=>{
     const dt=Math.min(now-before,100)/1000,end=layer.offsetHeight+80;before=now;
     // a longer page (more history) gets more feathers, starting from the top
-    if(end>80&&feathers.length<wanted())addFeather(feathers.length?-Math.random()*200:0);
-    for(const o of feathers){o.y+=o.speed*dt;if(o.y>end)o.y=0;o.f.style.translate=`0 ${o.y}px`}
+    if(end>80&&feathers.length<wanted())addFeather(-Math.random()*200);
+    for(const o of feathers){o.y+=o.speed*dt;if(o.y>end){o.y=-Math.random()*200;o.f.style.left=Math.random()*96+'%'}o.f.style.translate=`0 ${o.y}px`}
     requestAnimationFrame(step);
   };
-  for(let i=0,n=wanted();i<n;i++)addFeather((i+Math.random())/n*layer.offsetHeight);
+  // every feather enters from the top: a few are already in the first screen, the rest wait above it
+  for(let i=0,n=wanted();i<n;i++)addFeather(i<4?i*innerHeight/6:-(i-3)/(n-3)*layer.offsetHeight);
   requestAnimationFrame(step);
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
