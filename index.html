@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E8gz83gIIEBdGnAvLrheDVsOvdpGE9bsa+8lhs9GytA='; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E8gz83gIIEBdGnAvLrheDVsOvdpGE9bsa+8lhs9GytA=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -205,7 +205,7 @@ footer .fine{margin:0 0 24px}
 Verses from the World English Bible (public domain). “Random” uses bible-api.com when online.</footer>
 </main>
 <div class="popup" id="disclaimer" popover aria-labelledby="disclaimer-title"><h3 id="disclaimer-title">Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p><button type="button" popovertarget="disclaimer" popovertargetaction="hide">Close</button></div>
-<div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><p>Read Me When has no accounts and does not ask for your name or email. Your history, moods and favorites are saved only in this browser, and “Clear history” deletes them. To load fonts and random verses, your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address. This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</p><button type="button" popovertarget="privacy" popovertargetaction="hide">Close</button></div>
+<div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><p>Read Me When has no accounts and does not ask for your name or email. Your history, moods and favorites are saved only in this browser, and “Clear history” deletes them. To load fonts and random verses, your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address. We use Cloudflare Web Analytics, which does not use cookies, to count visits and measure page speed. It receives details such as the page visited, your browser, device type and country. This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</p><button type="button" popovertarget="privacy" popovertargetaction="hide">Close</button></div>
 <div class="popup" id="about-pop" popover aria-labelledby="about-title"><h3 id="about-title">About Read Me When</h3><p>Read Me When gives you a Bible verse, either at random or chosen for how you feel. Mood verses come from a hand-picked list. “Random” can return any verse in the Bible, so some will make more sense when you read the whole chapter.</p><p>Verses are from the World English Bible (public domain).</p><button type="button" popovertarget="about-pop" popovertargetaction="hide">Close</button></div>
 <script>
 const API='https://bible-api.com/';
@@ -424,5 +424,6 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59ec2bb943074d32a00cf6a2f52e786b"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
