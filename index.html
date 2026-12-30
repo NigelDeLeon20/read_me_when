@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E8gz83gIIEBdGnAvLrheDVsOvdpGE9bsa+8lhs9GytA=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BpETIaVLcmVVnYaadzsWQ9GruaPp8lOU9N3mgx+9yU8=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -154,12 +154,25 @@ footer .fine{margin:0 0 24px}
 .popup ul{list-style:disc;display:block;margin:0 0 16px;padding-left:18px}
 .popup li{display:list-item;background:none;border:0;border-radius:0;padding:0;margin-bottom:8px}
 .popup li::marker{color:var(--gold)}
+header nav button{font:inherit;padding:0 14px;border-color:var(--gold);color:var(--deep)}
+#menu #accountMenu{border:1px solid var(--gold);background:#fff;font-weight:700;margin-bottom:8px}
+.sync{text-align:center;color:var(--soft);font-size:.9rem;padding-inline:16px}
+.sync button{font-size:.85rem;padding:6px 14px}
+#account h4{margin:12px 0 4px;font-size:1.05rem}
+#account label{display:block;margin-bottom:12px;font-weight:700}
+#account input[type=password],#account input[type=email]{display:block;width:100%;margin-top:4px;font:400 16px Figtree,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;color:var(--ink)}
+#account label.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+#account .primary{width:100%;margin-bottom:12px;padding:12px}
+#account .links{display:flex;flex-wrap:wrap;gap:8px}
+#acc-msg{color:#9b2c1f;font-weight:700}
+#acc-msg:empty{display:none}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Read Me When</b><nav><a href="#home">Home</a><a href="#generate">Verses</a><a href="#history">History</a><a href="#about">About</a></nav></div></header>
+<header><div class="wrap"><b>Read Me When</b><nav><a href="#home">Home</a><a href="#generate">Verses</a><a href="#history">History</a><a href="#about">About</a><button type="button" id="accountLink" popovertarget="account">Sign in</button></nav></div></header>
 <button type="button" class="menubtn m-only" popovertarget="menu" aria-label="Open menu"></button>
 <nav id="menu" popover aria-label="Menu">
+  <button type="button" id="accountMenu" popovertarget="account">Sign in</button>
   <a href="#history">History</a>
   <button type="button" popovertarget="disclaimer">Disclaimer</button>
   <button type="button" popovertarget="privacy">Privacy notice</button>
@@ -195,6 +208,7 @@ footer .fine{margin:0 0 24px}
   <a class="back m-only" href="#home" aria-label="Back to main page">←</a>
   <div class="bar"><button id="all" aria-pressed="true">All</button><button id="only" aria-pressed="false">Favorites</button><button id="clear">Clear history</button><button id="clearOther">Clear all but favorites</button></div>
   <div class="bar" id="confirm" hidden><span id="ask"></span><button id="yes">Yes, delete</button><button id="no">Keep it</button></div>
+  <p class="sync"><span id="syncText"></span> <button type="button" id="syncBtn" popovertarget="account"></button></p>
   <p class="empty" id="empty"></p>
   <ul id="list"></ul>
 </section>
@@ -207,10 +221,52 @@ footer .fine{margin:0 0 24px}
 <div class="fine"><button type="button" popovertarget="privacy">Privacy notice</button></div>
 Verses from the World English Bible (public domain). “Random” uses bible-api.com when online.</footer>
 </main>
+<div class="popup" id="account" popover aria-labelledby="account-title">
+<h3 id="account-title">Your account</h3>
+<p id="acc-msg" role="status"></p>
+<div id="acc-out">
+  <p>Sign in to keep your history and favorites, and see them on your other devices. Without an account, history disappears when you close the app.</p>
+  <form id="login">
+    <h4 id="form-title">Sign in</h4>
+    <label>Gmail address<input type="email" id="email" autocomplete="username" required></label>
+    <label>Password<input type="password" id="pass" minlength="8" required></label>
+    <label id="again-wrap">Repeat password<input type="password" id="pass2" minlength="8" autocomplete="new-password"></label>
+    <p id="warn">Make a <b>new password for Read Me When</b>. Don’t use your Gmail password. <b>If you forget it, you can reset it by email, but your saved history will be erased.</b></p>
+    <label id="agree-wrap" class="check"><input type="checkbox" id="agree"> <span>I agree to store my encrypted history online.</span></label>
+    <button type="submit" id="submit" class="primary">Sign in</button>
+  </form>
+  <p class="links"><button type="button" id="switch">Create an account</button><button type="button" id="forgot">Forgot password?</button></p>
+</div>
+<div id="acc-reset" hidden>
+  <form id="reset-form">
+    <h4>Choose a new password</h4>
+    <p>For <b id="who3"></b>. This changes your Read Me When password only, not your Gmail password.</p>
+    <p><b>Your old saved history will be erased</b>, because only the old password could unlock it.</p>
+    <label>New password<input type="password" id="new1" minlength="8" autocomplete="new-password" required></label>
+    <label>Repeat new password<input type="password" id="new2" minlength="8" autocomplete="new-password" required></label>
+    <button type="submit" id="reset-btn" class="primary">Reset password</button>
+  </form>
+</div>
+<div id="acc-in" hidden>
+  <p>Signed in as <b id="who2"></b></p>
+  <p>Your history and favorites are encrypted and saved to your account.</p>
+  <form id="change-form" hidden>
+    <label>Current password<input type="password" id="old" autocomplete="current-password" required></label>
+    <label>New password<input type="password" id="new3" minlength="8" autocomplete="new-password" required></label>
+    <label>Repeat new password<input type="password" id="new4" minlength="8" autocomplete="new-password" required></label>
+    <button type="submit" id="change-btn" class="primary">Save new password</button>
+  </form>
+  <p class="links"><button type="button" id="change">Change password</button><button type="button" id="signout">Sign out</button><button type="button" id="erase">Delete my account</button></p>
+</div>
+<button type="button" popovertarget="account" popovertargetaction="hide">Close</button>
+</div>
 <div class="popup" id="disclaimer" popover aria-labelledby="disclaimer-title"><h3 id="disclaimer-title">Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p><button type="button" popovertarget="disclaimer" popovertargetaction="hide">Close</button></div>
 <div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><ul>
-<li><b>Saved on your device.</b> Your history, moods and favorites stay in this browser.</li>
-<li><b>Deleting your data.</b> “Clear history” deletes everything. “Clear all but favorites” keeps your favorites.</li>
+<li><b>Without an account.</b> Your history and moods are kept only until you close the app.</li>
+<li><b>With an account.</b> History, moods and favorites are encrypted on your device using your password, then stored with Supabase. We can’t read them.</li>
+<li><b>What we can see.</b> Your email address and when items were saved.</li>
+<li><b>Sign-in.</b> Supabase processes your sign-in. Your password itself is never sent. You stay signed in on your device until you sign out.</li>
+<li><b>Deleting your data.</b> “Clear history” deletes everything. “Clear all but favorites” keeps your favorites. “Delete my account” removes your account and saved history.</li>
 <li><b>Fonts and random verses.</b> Your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address.</li>
 <li><b>Visit counts.</b> We use Cloudflare Web Analytics, which does not use cookies, to count visits and measure page speed. It receives details such as the page visited, your browser, device type and country.</li>
 <li><b>Hosting.</b> This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</li>
@@ -294,8 +350,7 @@ const MOODS={
 const $=id=>document.getElementById(id);
 const KEY='graceLineHistory';
 let log=[],current=null,mood='Random',onlyFav=false,busy=false,last='';
-try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))log=s}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
+const GUEST='rmwGuest';
 const clean=t=>t.replace(/\s+/g,' ').trim();
 
 async function get(path){
@@ -332,7 +387,7 @@ async function generate(name){
     }else v=await random();
     current={...v,mood:name,time:Date.now(),fav:false,id:Date.now()+Math.random()};
     log.unshift(current);
-    let n=0;log=log.filter(e=>e.fav||++n<=200);
+    let n=0;log=log.filter(e=>{const keep=e.fav||++n<=200;if(!keep&&e.rid)doomed.push(e.rid);return keep});
     save();
     $('verse').textContent=`“${v.text}”`;$('ref').textContent=v.ref;
     $('tag').textContent=MOODS[name]?`For when you feel ${name.toLowerCase()}`:'A verse picked at random';
@@ -352,7 +407,7 @@ async function copy(e,button){
   const old=button.textContent;button.textContent='Copied';setTimeout(()=>button.textContent=old,1500);
 }
 const syncFav=()=>{$('fav').textContent=current?.fav?'Remove from favorites':'Add to favorites'};
-function toggle(e){e.fav=!e.fav;save();render();syncFav()}
+function toggle(e){e.fav=!e.fav;e.dirty=true;save();render();syncFav()}
 function el(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n}
 function render(){
   const rows=log.filter(e=>!onlyFav||e.fav);
@@ -385,7 +440,7 @@ const askClear=keep=>{keepFav=keep;$('ask').textContent=keep?'Delete all history
 $('clear').onclick=()=>askClear(false);
 $('clearOther').onclick=()=>askClear(true);
 $('no').onclick=()=>{$('confirm').hidden=true};
-$('yes').onclick=()=>{log=keepFav?log.filter(e=>e.fav):[];if(current&&!keepFav)current.fav=false;save();render();syncFav();$('confirm').hidden=true};
+$('yes').onclick=()=>{doomed.push(...log.filter(e=>e.rid&&!(keepFav&&e.fav)).map(e=>e.rid));try{const old=keepFav?read(localStorage,KEY).filter(e=>e.fav):[];localStorage.setItem(KEY,JSON.stringify(old))}catch(e){}log=keepFav?log.filter(e=>e.fav):[];if(current&&!keepFav)current.fav=false;save();render();syncFav();$('confirm').hidden=true};
 render();
 
 (async()=>{
@@ -402,6 +457,250 @@ const route=()=>{const open=location.hash==='#history';document.body.classList.t
 addEventListener('hashchange',route);route();
 // close the menu after any choice
 $('menu').addEventListener('click',e=>{if(e.target!==$('menu'))$('menu').hidePopover()});
+// Accounts: email and password through Supabase. History is encrypted on this device before upload.
+// The password never leaves the device: it is turned into a separate sign-in code and encryption key.
+const SB='https://pihduifyicspxsbuvjwm.supabase.co',SBKEY='sb_publishable_WQgEMtpipt_hW0IaJsT3xA_PGcDvvAC';
+const AUTH='rmwAuth';
+let auth=null,key=null,checkRow=null,doomed=[],chain=Promise.resolve(),note='';
+try{auth=JSON.parse(localStorage.getItem(AUTH))}catch(e){}
+const read=(store,k)=>{try{const v=JSON.parse(store.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}};
+if(!auth){log=read(sessionStorage,GUEST);render()}
+
+const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const utf=t=>new TextEncoder().encode(t);
+const url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+async function derive(email,password){
+  const base=await crypto.subtle.importKey('raw',utf(password),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:utf('readmewhen:'+email),iterations:600000},base,512));
+  return{code:url64(bits.slice(0,32)),key:await crypto.subtle.importKey('raw',bits.slice(32),'AES-GCM',false,['encrypt','decrypt'])};
+}
+async function seal(obj,k=key){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,utf(JSON.stringify(obj))));
+  const all=new Uint8Array(12+c.length);all.set(iv);all.set(c,12);return b64(all);
+}
+async function open_(data,k=key){
+  const a=unb64(data);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12))));
+}
+// the unlocked key stays on this device (it cannot be exported) until sign-out
+function keyStore(mode,fn){
+  return new Promise((ok,no)=>{
+    const o=indexedDB.open('rmw',1);
+    o.onupgradeneeded=()=>o.result.createObjectStore('k');
+    o.onerror=()=>no(o.error);
+    o.onsuccess=()=>{const t=o.result.transaction('k',mode),r=fn(t.objectStore('k'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=()=>no(t.error)};
+  });
+}
+const keepSession=d=>{auth={access:d.access_token,refresh:d.refresh_token,until:Date.now()+d.expires_in*1000,id:d.user.id,email:d.user.email};try{localStorage.setItem(AUTH,JSON.stringify(auth))}catch(e){}};
+async function token(body,type){
+  const r=await fetch(`${SB}/auth/v1/token?grant_type=${type}`,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const e=new Error('sign-in failed');e.status=r.status;throw e}
+  keepSession(await r.json());
+}
+async function api(path,opts={}){
+  if(Date.now()>auth.until-60000){
+    try{await token({refresh_token:auth.refresh},'refresh_token')}
+    catch(e){if(e.status===400||e.status===401){await forget();say('Your sign-in ended. Please sign in again.')}throw e}
+  }
+  const r=await fetch(SB+path,{...opts,headers:{apikey:SBKEY,Authorization:'Bearer '+auth.access,'Content-Type':'application/json',...opts.headers}});
+  if(!r.ok)throw new Error('request failed');
+  return r;
+}
+const upload=async rows=>api('/rest/v1/history',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
+const remove=async ids=>{for(let i=0;i<ids.length;i+=80)await api(`/rest/v1/history?id=in.(${ids.slice(i,i+80).join(',')})`,{method:'DELETE'})};
+
+// save: guests keep history only until the app is closed
+function save(){
+  if(!auth){try{sessionStorage.setItem(GUEST,JSON.stringify(log))}catch(e){}return}
+  if(!key)return;
+  chain=chain.then(async()=>{
+    if(!key)return;
+    const changed=log.filter(e=>e.dirty||!e.rid);
+    const rows=[];
+    for(const e of changed){
+      e.rid=e.rid||crypto.randomUUID();e.dirty=false;
+      rows.push({id:e.rid,data:await seal({ref:e.ref,text:e.text,mood:e.mood,time:e.time,fav:e.fav}),created_at:new Date(e.time).toISOString()});
+    }
+    try{
+      if(rows.length)await upload(rows);
+      const gone=doomed.splice(0);
+      try{await remove(gone)}catch(err){doomed.push(...gone);throw err}
+      if(note.startsWith('Couldn’t save')){note='';showAccount()}
+    }catch(err){changed.forEach(e=>e.dirty=true);if(auth)say('Couldn’t save to your account. Check your internet.')}
+  });
+}
+async function loadRows(){return (await api('/rest/v1/history?select=id,data,created_at&order=created_at.desc&limit=1000')).json()}
+async function unlock(k,rows){
+  const found=[];let ok=false;
+  for(const r of rows){
+    try{const v=await open_(r.data,k);ok=true;if(v.check)checkRow=r.id;else found.push({...v,rid:r.id,id:r.id})}catch(e){}
+  }
+  if(rows.length&&!ok)return false;
+  key=k;
+  if(!checkRow){checkRow=crypto.randomUUID();await upload([{id:checkRow,data:await seal({check:1})}])}
+  // bring along verses from this visit and any saved on this device before accounts existed
+  const mine=[...read(sessionStorage,GUEST),...read(localStorage,KEY),...log.filter(e=>!e.rid)];
+  const seen=new Set(found.map(e=>e.time+e.ref));
+  for(const e of mine)if(!seen.has(e.time+e.ref)){seen.add(e.time+e.ref);found.push({ref:e.ref,text:e.text,mood:e.mood,time:e.time,fav:!!e.fav,id:e.id||e.time})}
+  log=found.sort((a,b)=>b.time-a.time);
+  try{sessionStorage.removeItem(GUEST)}catch(e){}
+  save();chain.then(()=>{if(log.every(e=>!e.dirty))try{localStorage.removeItem(KEY)}catch(e){}});
+  render();return true;
+}
+async function forget(){
+  auth=null;key=null;checkRow=null;doomed=[];log=[];current=null;note='';
+  try{localStorage.removeItem(AUTH);sessionStorage.removeItem(GUEST)}catch(e){}
+  try{await keyStore('readwrite',s=>s.delete('key'))}catch(e){}
+  $('actions').hidden=true;render();showAccount();
+}
+
+// screens
+const say=t=>{note=t;showAccount()};
+let creating=false,recovery=null,changing=false;
+function showAccount(){
+  $('acc-reset').hidden=!recovery;$('acc-out').hidden=!!auth||!!recovery;$('acc-in').hidden=!auth||!!recovery;
+  $('change-form').hidden=!changing;
+  if(auth)$('who2').textContent=auth.email;
+  if(recovery)$('who3').textContent=recovery.user.email;
+  $('acc-msg').textContent=note;
+  $('accountLink').textContent=$('accountMenu').textContent=auth?'My account':'Sign in';
+  $('syncText').textContent=note||(auth?'Saved to your account, encrypted.':'This history disappears when you close the app.');
+  $('syncBtn').textContent=auth?'My account':'Sign in to keep it';
+}
+function setMode(create){
+  creating=create;note='';
+  $('form-title').textContent=create?'Create an account':'Sign in';
+  $('again-wrap').hidden=$('agree-wrap').hidden=$('warn').hidden=!create;
+  $('pass2').required=$('agree').required=create;
+  $('pass').autocomplete=create?'new-password':'current-password';
+  $('submit').textContent=create?'Create account':'Sign in';
+  $('switch').textContent=create?'I already have an account':'Create an account';
+  $('forgot').hidden=create;
+  showAccount();
+}
+$('switch').onclick=()=>setMode(!creating);
+const authCall=(path,method,body,access)=>fetch(SB+path,{method,headers:{apikey:SBKEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},body:body&&JSON.stringify(body)});
+const remember=async k=>{try{await keyStore('readwrite',s=>s.put(k,'key'))}catch(e){}};
+
+// forgot password: Supabase emails a link that comes back to this page
+$('forgot').onclick=async()=>{
+  const email=$('email').value.trim().toLowerCase();
+  if(!email.endsWith('@gmail.com')){say('Type your Gmail address above, then press “Forgot password?” again.');return}
+  $('forgot').disabled=true;
+  try{
+    const r=await authCall('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),'POST',{email});
+    say(r.ok?'If that address has an account, a reset link is on its way. Check your inbox and spam folder.':r.status===429?'Too many tries. Wait a while, then try again.':'The reset email couldn’t be sent. Try again later.');
+  }catch(e){say('Check your internet and try again.')}
+  $('forgot').disabled=false;
+};
+$('reset-form').onsubmit=async e=>{
+  e.preventDefault();
+  const password=$('new1').value;
+  if(password!==$('new2').value){say('The two passwords don’t match.');return}
+  note='';showAccount();$('reset-btn').disabled=true;
+  try{
+    const d=await derive(recovery.user.email,password);
+    const r=await authCall('/auth/v1/user','PUT',{password:d.code},recovery.access_token);
+    if(!r.ok&&(await r.json().catch(()=>({}))).error_code!=='same_password')throw new Error('not changed');
+    keepSession(recovery);
+    // the old history was locked with the old password, so it is removed
+    let rows=await loadRows();
+    let readable=false;for(const row of rows){try{await open_(row.data,d.key);readable=true;break}catch(err){}}
+    if(!readable){await api('/rest/v1/history?user_id=eq.'+auth.id,{method:'DELETE'});rows=[]}
+    await remember(d.key);checkRow=null;
+    if(!await unlock(d.key,rows))throw new Error('unreadable');
+    recovery=null;$('new1').value=$('new2').value='';say('Your password was changed.');
+  }catch(err){say('That didn’t work. The link may have expired. Ask for a new one.')}
+  $('reset-btn').disabled=false;
+};
+
+// change password: the saved history is locked again with the new one
+$('change').onclick=()=>{changing=!changing;note='';showAccount()};
+$('change-form').onsubmit=async e=>{
+  e.preventDefault();
+  const password=$('new3').value;
+  if(password!==$('new4').value){say('The two passwords don’t match.');return}
+  note='';showAccount();$('change-btn').disabled=true;
+  const oldKey=key;
+  try{
+    const before=await derive(auth.email,$('old').value),after=await derive(auth.email,password);
+    const check=await authCall('/auth/v1/token?grant_type=password','POST',{email:auth.email,password:before.code});
+    if(!check.ok){say(check.status===429?'Too many tries. Wait a few minutes.':'Your current password is wrong.')}
+    else{
+      keepSession(await check.json());
+      await chain;key=null;
+      const rows=await loadRows(),next=[];
+      for(const row of rows){
+        try{next.push({id:row.id,data:await seal(await open_(row.data,before.key),after.key),created_at:row.created_at})}catch(err){}
+      }
+      const set=code=>authCall('/auth/v1/user','PUT',{password:code},auth.access);
+      if(!(await set(after.code)).ok)throw new Error('not changed');
+      try{if(next.length)await upload(next)}catch(err){await set(before.code);throw err}
+      key=after.key;await remember(key);
+      $('old').value=$('new3').value=$('new4').value='';changing=false;say('Your password was changed.');save();
+    }
+  }catch(err){if(auth)say('The password wasn’t changed. Check your internet and try again.')}
+  if(auth&&!key)key=oldKey;
+  $('change-btn').disabled=false;
+};
+$('login').onsubmit=async e=>{
+  e.preventDefault();
+  const email=$('email').value.trim().toLowerCase(),password=$('pass').value,button=$('submit');
+  if(!email.endsWith('@gmail.com')){say('Use your Gmail address.');return}
+  if(creating&&password!==$('pass2').value){say('The two passwords don’t match.');return}
+  note='';showAccount();button.disabled=true;
+  try{
+    const d=await derive(email,password);
+    const r=await fetch(SB+(creating?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:d.code})});
+    const body=await r.json().catch(()=>({}));
+    if(!r.ok||!body.access_token){
+      say(r.status===429?'Too many tries. Wait a few minutes.':!creating?'Wrong email or password.':body.error_code==='user_already_exists'?'That email already has an account. Sign in instead.':'The account couldn’t be created. Try again later.');
+    }else{
+      keepSession(body);
+      try{await keyStore('readwrite',s=>s.put(d.key,'key'))}catch(err){}
+      if(!await unlock(d.key,await loadRows()))throw new Error('unreadable');
+      $('pass').value=$('pass2').value='';showAccount();$('account').hidePopover();
+    }
+  }catch(err){if(auth){await forget()}say('Something went wrong. Check your internet and try again.')}
+  button.disabled=false;
+};
+let sure='';
+const confirmTwice=(button,label,run)=>button.onclick=async()=>{
+  if(sure!==button.id){sure=button.id;button.textContent='Tap again to confirm';setTimeout(()=>{sure='';button.textContent=label},4000);return}
+  sure='';button.textContent=label;
+  try{await run()}catch(e){if(auth)say('That didn’t work. Check your internet and try again.')}
+};
+confirmTwice($('erase'),'Delete my account',async()=>{await api('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'});await forget()});
+const signOut=async()=>{await chain;try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch(e){}await forget()};
+$('signout').onclick=signOut;
+
+(async()=>{
+  setMode(false);
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('type')==='recovery'||h.get('error_description')){
+    history.replaceState(null,'',location.pathname); // keep the link's codes out of the address bar
+    try{
+      const access_token=h.get('access_token');
+      const r=access_token&&await authCall('/auth/v1/user','GET',null,access_token);
+      if(!r||!r.ok)throw new Error('bad link');
+      const user=await r.json();
+      if(auth)await forget();
+      recovery={access_token,refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user};
+    }catch(e){note='That reset link has expired or was already used. Ask for a new one.'}
+    showAccount();$('account').showPopover();
+    if(recovery)return;
+  }
+  if(!auth)return;
+  let k=null;try{k=await keyStore('readonly',s=>s.get('key'))}catch(e){}
+  if(!k){await forget();return}
+  try{if(!await unlock(k,await loadRows()))await forget()}
+  catch(e){if(auth)say('Couldn’t load your history. Check your internet and reload.')}
+  showAccount();
+})();
+addEventListener('online',save);
+
 // Falling feathers: they belong to the page, so scrolling moves past them
 const SVG='http://www.w3.org/2000/svg';
 const SHAPE='M12 2C19 10 22 22 20 34L15 33L19 38C18 47 15 54 12.8 58L12.6 70H11.4L11.2 58C7 52 4 44 4 35L9 37L4 30C3 19 6 9 12 2ZM11.6 12L11.6 56H12.4L12.4 12Z';
