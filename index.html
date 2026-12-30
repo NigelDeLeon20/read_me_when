@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6857imJMrs9LZOHE74qMrs7lfvTG3m0xI4Ko5S5nsw=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-53E8lIUVMK3PMy5/NQfuFeh2p8Oa4sYnGo9Puwstbag=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -195,7 +195,8 @@ header .wrap{max-width:none;padding-inline:32px}
   </div>
   <div class="intro">
     <p class="lead">A verse for whatever you are carrying today.</p>
-    <a class="btn primary" href="#generate">Get a verse</a>
+    <button type="button" class="btn primary" id="install">Download the App</button>
+    <a class="btn primary" id="getVerse" href="#generate" hidden>Get a verse</a>
   </div>
 </section>
 <section id="generate">
@@ -269,6 +270,7 @@ Verses from the World English Bible (public domain). “Random” uses bible-api
 <button type="button" popovertarget="account" popovertargetaction="hide">Close</button>
 </div>
 <div class="popup" id="disclaimer" popover aria-labelledby="disclaimer-title"><h3 id="disclaimer-title">Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p><button type="button" popovertarget="disclaimer" popovertargetaction="hide">Close</button></div>
+<div class="popup" id="howto" popover aria-labelledby="howto-title"><h3 id="howto-title">Download the App</h3><p id="howto-text"></p><p>If you opened this page from another app, such as Messenger, open it in Safari or Chrome first.</p><button type="button" popovertarget="howto" popovertargetaction="hide">Close</button></div>
 <div class="popup" id="terms" popover aria-labelledby="terms-title"><h3 id="terms-title">Terms and conditions</h3>
 <p>Last updated: December 30, 2026. By using Read Me When, you agree to these terms. If you don’t agree, please don’t use it.</p>
 <h4>Using Read Me When</h4><ul>
@@ -769,6 +771,22 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   requestAnimationFrame(step);
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// Download the App: use the browser's install prompt, or show the steps
+let installEvent=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+addEventListener('appinstalled',()=>$('howto').hidePopover());
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){$('install').hidden=true;$('getVerse').hidden=false}
+$('install').onclick=()=>{
+  if(installEvent){installEvent.prompt();installEvent=null;return}
+  const ua=navigator.userAgent;
+  $('howto-text').textContent=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)
+    ?'Tap the Share button in your browser, then tap “Add to Home Screen”.'
+    :/Android/.test(ua)
+    ?'Open your browser menu (⋮), then tap “Install app” or “Add to Home screen”.'
+    :'In Chrome or Edge, click the install icon in the address bar, or open the menu and choose to install this page. Some browsers can’t install apps.';
+  $('howto').showPopover();
+};
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59ec2bb943074d32a00cf6a2f52e786b"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
