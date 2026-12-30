@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DW9zyBr1reKmXSwCQoaflg8IVhneRYBDPbrSm9Z200c=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6857imJMrs9LZOHE74qMrs7lfvTG3m0xI4Ko5S5nsw=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -169,6 +169,8 @@ header nav button{font:inherit;padding:0 14px;border-color:var(--gold);color:var
 #account .links button:hover,#account>button:hover{text-decoration:underline;text-decoration-color:var(--gold)}
 #acc-msg{color:#9b2c1f;font-weight:700}
 #acc-msg:empty{display:none}
+#account #read-terms{display:flex;flex-wrap:wrap;gap:8px;margin-top:0}
+.popup h4{margin:14px 0 6px;font-size:1rem}
 header .wrap{max-width:none;padding-inline:32px}
 </style>
 </head>
@@ -179,6 +181,7 @@ header .wrap{max-width:none;padding-inline:32px}
   <button type="button" id="accountMenu" popovertarget="account">Sign in</button>
   <a href="#history">History</a>
   <button type="button" popovertarget="disclaimer">Disclaimer</button>
+  <button type="button" popovertarget="terms">Terms and conditions</button>
   <button type="button" popovertarget="privacy">Privacy notice</button>
   <button type="button" popovertarget="about-pop">About</button>
 </nav>
@@ -222,7 +225,7 @@ header .wrap{max-width:none;padding-inline:32px}
   <div class="fine"><h3>Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p></div>
 </section>
 <footer>
-<div class="fine"><button type="button" popovertarget="privacy">Privacy notice</button></div>
+<div class="fine"><button type="button" popovertarget="terms">Terms and conditions</button> <button type="button" popovertarget="privacy">Privacy notice</button></div>
 Verses from the World English Bible (public domain). “Random” uses bible-api.com when online.</footer>
 </main>
 <div class="popup" id="account" popover aria-labelledby="account-title">
@@ -236,7 +239,8 @@ Verses from the World English Bible (public domain). “Random” uses bible-api
     <label>Password<input type="password" id="pass" minlength="8" required></label>
     <label id="again-wrap">Repeat password<input type="password" id="pass2" minlength="8" autocomplete="new-password"></label>
     <p id="warn">Make a <b>new password for Read Me When</b>. Don’t use your Gmail password. <b>If you forget it, you can reset it by email, but your saved history will be erased.</b></p>
-    <label id="agree-wrap" class="check"><input type="checkbox" id="agree"> <span>I agree to store my encrypted history online.</span></label>
+    <label id="agree-wrap" class="check"><input type="checkbox" id="agree"> <span>I agree to the Terms and conditions and Privacy notice, and to store my encrypted history online.</span></label>
+    <p id="read-terms"><button type="button" popovertarget="terms">Read the terms</button> <button type="button" popovertarget="privacy">Read the privacy notice</button></p>
     <button type="submit" id="submit" class="primary">Sign in</button>
   </form>
   <p class="links"><button type="button" id="switch">Create an account</button><button type="button" id="forgot">Forgot password?</button></p>
@@ -265,6 +269,36 @@ Verses from the World English Bible (public domain). “Random” uses bible-api
 <button type="button" popovertarget="account" popovertargetaction="hide">Close</button>
 </div>
 <div class="popup" id="disclaimer" popover aria-labelledby="disclaimer-title"><h3 id="disclaimer-title">Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p><button type="button" popovertarget="disclaimer" popovertargetaction="hide">Close</button></div>
+<div class="popup" id="terms" popover aria-labelledby="terms-title"><h3 id="terms-title">Terms and conditions</h3>
+<p>Last updated: December 30, 2026. By using Read Me When, you agree to these terms. If you don’t agree, please don’t use it.</p>
+<h4>Using Read Me When</h4><ul>
+<li>Read Me When is a free service that shows Bible verses for encouragement.</li>
+<li>It is not medical, mental health, counseling or legal advice. If you are in danger or crisis, contact emergency services or the NCMH crisis line at 1553.</li>
+<li>Don’t try to break, overload or get unauthorized access to the service or other people’s accounts.</li>
+<li>Verses come from the World English Bible (public domain). Some may need the whole chapter for context.</li>
+</ul>
+<h4>Your account</h4><ul>
+<li>An account is optional. Use your own Gmail address and keep your password safe.</li>
+<li>If you are under 18, ask a parent or guardian before signing up.</li>
+<li>Resetting a forgotten password erases your saved history, because we can’t recover it.</li>
+<li>You can delete your account at any time. We may remove accounts that misuse the service.</li>
+</ul>
+<h4>Privacy</h4><ul>
+<li>Without an account, your history and moods are kept only until you close the app.</li>
+<li>With an account, your history, moods and favorites are encrypted on your device before they are stored. We can’t read them.</li>
+<li>We can see your email address and when items were saved.</li>
+<li>We use your data only to run the service. We don’t sell it or use it for ads.</li>
+<li>The app relies on GitHub Pages, Supabase, bible-api.com, Google Fonts and Cloudflare Web Analytics. They receive technical details such as your IP address or browser, and have their own terms.</li>
+<li>Under the Data Privacy Act of 2012, you have rights over your personal data, including to see, correct and delete it.</li>
+<li>The privacy notice gives more detail.</li>
+</ul>
+<h4>General</h4><ul>
+<li>The service is provided “as is”. It may change, stop or lose data.</li>
+<li>As far as the law allows, we are not liable for losses from using the service.</li>
+<li>We may update these terms and will change the date above.</li>
+<li>Philippine law applies. Send questions through the Issues page of the read_me_when repository on GitHub.</li>
+</ul>
+<button type="button" popovertarget="terms" popovertargetaction="hide">Close</button></div>
 <div class="popup" id="privacy" popover aria-labelledby="privacy-title"><h3 id="privacy-title">Privacy notice</h3><ul>
 <li><b>Without an account.</b> Your history and moods are kept only until you close the app.</li>
 <li><b>With an account.</b> History, moods and favorites are encrypted on your device using your password, then stored with Supabase. We can’t read them.</li>
@@ -576,7 +610,7 @@ function showAccount(){
 function setMode(create){
   creating=create;note='';
   $('form-title').textContent=create?'Create an account':'Sign in';
-  $('again-wrap').hidden=$('agree-wrap').hidden=$('warn').hidden=!create;
+  $('again-wrap').hidden=$('agree-wrap').hidden=$('warn').hidden=$('read-terms').hidden=!create;
   $('pass2').required=$('agree').required=create;
   $('pass').autocomplete=create?'new-password':'current-password';
   $('submit').textContent=create?'Create account':'Sign in';
