@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e8bDZIzvuCDrToI/S/ojHKo/dVnT2QdXLX+t0r3D9iI=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1bJDJDflR9mZic+ueUcJ9Btl+mpvocPZQ1AyfvWEi1A=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -306,7 +306,7 @@ Verses from the World English Bible (public domain). “Random” uses bible-api
 <li><b>Without an account.</b> Your history and moods are kept only until you close the app.</li>
 <li><b>With an account.</b> History, moods and favorites are encrypted on your device using your password, then stored with Supabase. We can’t read them.</li>
 <li><b>What we can see.</b> Your email address and when items were saved.</li>
-<li><b>Sign-in.</b> Supabase processes your sign-in. Your password itself is never sent. You stay signed in on your device until you sign out.</li>
+<li><b>Sign-in.</b> Supabase processes your sign-in. Your password itself is never sent. You stay signed in on your device until you sign out. If your history can’t be saved right away, it waits on your device, encrypted, until it can.</li>
 <li><b>Deleting your data.</b> “Clear history” deletes everything. “Clear all but favorites” keeps your favorites. “Delete my account” removes your account and saved history.</li>
 <li><b>Fonts and random verses.</b> Your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address.</li>
 <li><b>Visit counts.</b> We use Cloudflare Web Analytics, which does not use cookies, to count visits and measure page speed. It receives details such as the page visited, your browser, device type and country.</li>
@@ -478,7 +478,7 @@ $('fav').onclick=()=>current&&toggle(current);
 const view=f=>{onlyFav=f;$('all').setAttribute('aria-pressed',!f);$('only').setAttribute('aria-pressed',f);render()};
 $('all').onclick=()=>view(false);$('only').onclick=()=>view(true);
 let keepFav=false;
-const askClear=keep=>{keepFav=keep;$('ask').textContent=keep?'Delete all history except favorites?':'Delete all history, including favorites?';$('confirm').hidden=false};
+const askClear=keep=>{if(auth&&!synced){say('History can’t be cleared until it has loaded. Try again later.');return}keepFav=keep;$('ask').textContent=keep?'Delete all history except favorites?':'Delete all history, including favorites?';$('confirm').hidden=false};
 $('clear').onclick=()=>askClear(false);
 $('clearOther').onclick=()=>askClear(true);
 $('no').onclick=()=>{$('confirm').hidden=true};
@@ -541,6 +541,19 @@ async function token(body,type){
   if(!r.ok){const e=new Error('sign-in failed');e.status=r.status;throw e}
   keepSession(await r.json());
 }
+// Changes the database hasn't accepted yet wait here, already encrypted, so an outage doesn't lose them
+const HELD='rmwPending';
+let synced=false,syncing=false;
+const UNAVAILABLE='Sign-in is temporarily unavailable. Try again later.';
+const downNote=()=>(navigator.onLine?'Sign-in is temporarily unavailable.':'You’re offline.')+' New verses are kept on this device and saved later.';
+const allHeld=()=>{try{return JSON.parse(localStorage.getItem(HELD))||{}}catch(e){return {}}};
+const held=id=>allHeld()[id]||{rows:{},gone:[]};
+function changeHeld(id,fn){
+  const all=allHeld(),h=all[id]||{rows:{},gone:[]};fn(h);
+  if(Object.keys(h.rows).length||h.gone.length)all[id]=h;else delete all[id];
+  try{localStorage.setItem(HELD,JSON.stringify(all))}catch(e){}
+}
+
 async function api(path,opts={}){
   if(Date.now()>auth.until-60000){
     try{await token({refresh_token:auth.refresh},'refresh_token')}
@@ -565,12 +578,19 @@ function save(){
       e.rid=e.rid||crypto.randomUUID();e.dirty=false;
       rows.push({id:e.rid,data:await seal({ref:e.ref,text:e.text,mood:e.mood,time:e.time,fav:e.fav}),created_at:new Date(e.time).toISOString()});
     }
+    const id=auth.id;
+    changeHeld(id,h=>{
+      for(const row of rows)h.rows[row.id]=row;
+      for(const rid of doomed){delete h.rows[rid];if(!h.gone.includes(rid))h.gone.push(rid)}
+    });
     try{
       if(rows.length)await upload(rows);
+      changeHeld(id,h=>{for(const row of rows)if(h.rows[row.id]?.data===row.data)delete h.rows[row.id]});
       const gone=doomed.splice(0);
       try{await remove(gone)}catch(err){doomed.push(...gone);throw err}
-      if(note.startsWith('Couldn’t save')){note='';showAccount()}
-    }catch(err){changed.forEach(e=>e.dirty=true);if(auth)say('Couldn’t save to your account. Check your internet.')}
+      changeHeld(id,h=>{h.gone=h.gone.filter(rid=>!gone.includes(rid))});
+      if(synced&&note.includes('kept on this device')){note='';showAccount()}
+    }catch(err){changed.forEach(e=>e.dirty=true);if(auth)say(downNote())}
   });
 }
 async function loadRows(){return (await api('/rest/v1/history?select=id,data,created_at&order=created_at.desc&limit=1000')).json()}
@@ -581,6 +601,11 @@ async function unlock(k,rows){
   }
   if(rows.length&&!ok)return false;
   key=k;
+  // add what was waiting on this device
+  const wait=held(auth.id),waiting=await openHeld(wait,k);
+  const stale=new Set([...wait.gone,...waiting.map(e=>e.rid)]);
+  for(let i=found.length;i--;)if(stale.has(found[i].rid))found.splice(i,1);
+  found.push(...waiting);doomed=[...new Set([...doomed,...wait.gone])];
   if(!checkRow){checkRow=crypto.randomUUID();await upload([{id:checkRow,data:await seal({check:1})}])}
   // bring along verses from this visit and any saved on this device before accounts existed
   const mine=[...read(sessionStorage,GUEST),...read(localStorage,KEY),...log.filter(e=>!e.rid)];
@@ -589,10 +614,34 @@ async function unlock(k,rows){
   log=found.sort((a,b)=>b.time-a.time);
   try{sessionStorage.removeItem(GUEST)}catch(e){}
   save();chain.then(()=>{if(log.every(e=>!e.dirty))try{localStorage.removeItem(KEY)}catch(e){}});
-  render();return true;
+  synced=true;render();return true;
+}
+// rows locked with an older password can no longer be read, so they are dropped
+async function openHeld(wait,k){
+  const list=[],id=auth.id;
+  for(const row of Object.values(wait.rows)){
+    try{const v=await open_(row.data,k);list.push({...v,rid:row.id,id:row.id,dirty:true})}
+    catch(e){changeHeld(id,h=>{delete h.rows[row.id]})}
+  }
+  return list;
+}
+// try again after an outage, keeping the verse on screen linked to its history entry
+async function resync(){
+  if(!auth||!key||syncing)return;
+  syncing=true;
+  try{
+    await chain;
+    if(synced)save();
+    else if(!await unlock(key,await loadRows()))await forget();
+    else{
+      if(current)current=log.find(e=>e.time===current.time&&e.ref===current.ref)||current;
+      note='';showAccount();
+    }
+  }catch(e){}
+  syncing=false;
 }
 async function forget(){
-  auth=null;key=null;checkRow=null;doomed=[];log=[];current=null;note='';
+  auth=null;key=null;synced=false;checkRow=null;doomed=[];log=[];current=null;note='';
   try{localStorage.removeItem(AUTH);sessionStorage.removeItem(GUEST)}catch(e){}
   try{await keyStore('readwrite',s=>s.delete('key'))}catch(e){}
   $('actions').hidden=true;render();showAccount();
@@ -633,8 +682,8 @@ $('forgot').onclick=async()=>{
   $('forgot').disabled=true;
   try{
     const r=await authCall('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),'POST',{email});
-    say(r.ok?'If that address has an account, a reset link is on its way. Check your inbox and spam folder.':r.status===429?'Too many tries. Wait a while, then try again.':'The reset email couldn’t be sent. Try again later.');
-  }catch(e){say('Check your internet and try again.')}
+    say(r.ok?'If that address has an account, a reset link is on its way. Check your inbox and spam folder.':r.status>=500?UNAVAILABLE:r.status===429?'Too many tries. Wait a while, then try again.':'The reset email couldn’t be sent. Try again later.');
+  }catch(e){say(navigator.onLine?UNAVAILABLE:'Check your internet and try again.')}
   $('forgot').disabled=false;
 };
 $('reset-form').onsubmit=async e=>{
@@ -669,7 +718,7 @@ $('change-form').onsubmit=async e=>{
   try{
     const before=await derive(auth.email,$('old').value),after=await derive(auth.email,password);
     const check=await authCall('/auth/v1/token?grant_type=password','POST',{email:auth.email,password:before.code});
-    if(!check.ok){say(check.status===429?'Too many tries. Wait a few minutes.':'Your current password is wrong.')}
+    if(!check.ok){say(check.status>=500?UNAVAILABLE:check.status===429?'Too many tries. Wait a few minutes.':'Your current password is wrong.')}
     else{
       keepSession(await check.json());
       await chain;key=null;
@@ -698,14 +747,14 @@ $('login').onsubmit=async e=>{
     const r=await fetch(SB+(creating?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:d.code})});
     const body=await r.json().catch(()=>({}));
     if(!r.ok||!body.access_token){
-      say(r.status===429?'Too many tries. Wait a few minutes.':!creating?'Wrong email or password.':body.error_code==='user_already_exists'?'That email already has an account. Sign in instead.':'The account couldn’t be created. Try again later.');
+      say(r.status>=500?UNAVAILABLE:r.status===429?'Too many tries. Wait a few minutes.':!creating?'Wrong email or password.':body.error_code==='user_already_exists'?'That email already has an account. Sign in instead.':'The account couldn’t be created. Try again later.');
     }else{
       keepSession(body);
       try{await keyStore('readwrite',s=>s.put(d.key,'key'))}catch(err){}
       if(!await unlock(d.key,await loadRows()))throw new Error('unreadable');
       $('pass').value=$('pass2').value='';showAccount();$('account').hidePopover();
     }
-  }catch(err){if(auth){await forget()}say('Something went wrong. Check your internet and try again.')}
+  }catch(err){if(auth){await forget()}say(navigator.onLine?UNAVAILABLE:'You’re offline. Check your internet and try again.')}
   button.disabled=false;
 };
 let sure='';
@@ -714,7 +763,7 @@ const confirmTwice=(button,label,run)=>button.onclick=async()=>{
   sure='';button.textContent=label;
   try{await run()}catch(e){if(auth)say('That didn’t work. Check your internet and try again.')}
 };
-confirmTwice($('erase'),'Delete my account',async()=>{await api('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'});await forget()});
+confirmTwice($('erase'),'Delete my account',async()=>{const id=auth.id;await api('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'});changeHeld(id,h=>{h.rows={};h.gone=[]});await forget()});
 const signOut=async()=>{await chain;try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch(e){}await forget()};
 $('signout').onclick=signOut;
 
@@ -726,11 +775,12 @@ $('signout').onclick=signOut;
     try{
       const access_token=h.get('access_token');
       const r=access_token&&await authCall('/auth/v1/user','GET',null,access_token);
+      if(r&&r.status>=500)throw new Error('down');
       if(!r||!r.ok)throw new Error('bad link');
       const user=await r.json();
       if(auth)await forget();
       recovery={access_token,refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user};
-    }catch(e){note='That reset link has expired or was already used. Ask for a new one.'}
+    }catch(e){note=e.message==='bad link'?'That reset link has expired or was already used. Ask for a new one.':UNAVAILABLE+' Then ask for a new reset link.'}
     showAccount();$('account').showPopover();
     if(recovery)return;
   }
@@ -738,10 +788,13 @@ $('signout').onclick=signOut;
   let k=null;try{k=await keyStore('readonly',s=>s.get('key'))}catch(e){}
   if(!k){await forget();return}
   try{if(!await unlock(k,await loadRows()))await forget()}
-  catch(e){if(auth)say('Couldn’t load your history. Check your internet and reload.')}
+  catch(e){
+    if(auth){key=k;log=(await openHeld(held(auth.id),k)).sort((a,b)=>b.time-a.time);render();say(downNote())}
+  }
   showAccount();
 })();
-addEventListener('online',save);
+addEventListener('online',resync);
+setInterval(()=>{if(auth&&key&&(!synced||Object.keys(held(auth.id).rows).length||doomed.length))resync()},60000);
 
 // Falling feathers: they belong to the page, so scrolling moves past them
 const SVG='http://www.w3.org/2000/svg';
