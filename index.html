@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BpETIaVLcmVVnYaadzsWQ9GruaPp8lOU9N3mgx+9yU8=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DW9zyBr1reKmXSwCQoaflg8IVhneRYBDPbrSm9Z200c=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -93,6 +93,7 @@ main::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:8px;backg
 .fine{text-align:left;font-size:.8rem;line-height:1.5;color:var(--soft);margin-top:32px}
 .fine h3{font-size:.9rem;margin:0 0 4px;color:var(--ink)}
 .fine p{margin:0}
+.about .fine{text-align:center}
 footer .fine{margin:0 0 24px}
 .popup{width:min(460px,calc(100vw - 32px));max-height:80vh;overflow:auto;border:2px solid var(--gold);border-radius:20px;padding:24px;background:#fff;color:var(--ink);text-align:left;font-size:.9rem;line-height:1.55}
 .popup::backdrop{background:rgb(63 42 29/.45)}
@@ -163,9 +164,12 @@ header nav button{font:inherit;padding:0 14px;border-color:var(--gold);color:var
 #account input[type=password],#account input[type=email]{display:block;width:100%;margin-top:4px;font:400 16px Figtree,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;color:var(--ink)}
 #account label.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
 #account .primary{width:100%;margin-bottom:12px;padding:12px}
-#account .links{display:flex;flex-wrap:wrap;gap:8px}
+#account .links{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#account .links button,#account>button{border:0;background:none;padding:8px 0;font-size:.95rem;text-align:left}
+#account .links button:hover,#account>button:hover{text-decoration:underline;text-decoration-color:var(--gold)}
 #acc-msg{color:#9b2c1f;font-weight:700}
 #acc-msg:empty{display:none}
+header .wrap{max-width:none;padding-inline:32px}
 </style>
 </head>
 <body>
@@ -215,7 +219,7 @@ header nav button{font:inherit;padding:0 14px;border-color:var(--gold);color:var
 <section id="about" class="about">
   <h2>About Read Me When</h2>
   <p>Read Me When gives you a Bible verse, either at random or chosen for how you feel. Mood verses come from a hand-picked list. “Random” can return any verse in the Bible, so some will make more sense when you read the whole chapter.</p>
-  <div class="fine"><button type="button" popovertarget="disclaimer">Disclaimer</button></div>
+  <div class="fine"><h3>Disclaimer</h3><p>Read Me When shares Bible verses for encouragement. It is not medical or counseling advice. If you are struggling or feel unsafe, please talk to someone you trust or a professional. In the Philippines, you can call the NCMH crisis line at 1553.</p></div>
 </section>
 <footer>
 <div class="fine"><button type="button" popovertarget="privacy">Privacy notice</button></div>
@@ -565,9 +569,9 @@ function showAccount(){
   if(auth)$('who2').textContent=auth.email;
   if(recovery)$('who3').textContent=recovery.user.email;
   $('acc-msg').textContent=note;
-  $('accountLink').textContent=$('accountMenu').textContent=auth?'My account':'Sign in';
+  $('accountLink').textContent=$('accountMenu').textContent=auth?'Account':'Sign in';
   $('syncText').textContent=note||(auth?'Saved to your account, encrypted.':'This history disappears when you close the app.');
-  $('syncBtn').textContent=auth?'My account':'Sign in to keep it';
+  $('syncBtn').textContent=auth?'Account':'Sign in to keep it';
 }
 function setMode(create){
   creating=create;note='';
