@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-53E8lIUVMK3PMy5/NQfuFeh2p8Oa4sYnGo9Puwstbag=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e8bDZIzvuCDrToI/S/ojHKo/dVnT2QdXLX+t0r3D9iI=' https://static.cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://pihduifyicspxsbuvjwm.supabase.co https://bible-api.com https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -289,6 +289,7 @@ Verses from the World English Bible (public domain). “Random” uses bible-api
 <li>Without an account, your history and moods are kept only until you close the app.</li>
 <li>With an account, your history, moods and favorites are encrypted on your device before they are stored. We can’t read them.</li>
 <li>We can see your email address and when items were saved.</li>
+<li>We keep anonymous counts of app installs and opens to see how the service is used.</li>
 <li>We use your data only to run the service. We don’t sell it or use it for ads.</li>
 <li>The app relies on GitHub Pages, Supabase, bible-api.com, Google Fonts and Cloudflare Web Analytics. They receive technical details such as your IP address or browser, and have their own terms.</li>
 <li>Under the Data Privacy Act of 2012, you have rights over your personal data, including to see, correct and delete it.</li>
@@ -309,6 +310,7 @@ Verses from the World English Bible (public domain). “Random” uses bible-api
 <li><b>Deleting your data.</b> “Clear history” deletes everything. “Clear all but favorites” keeps your favorites. “Delete my account” removes your account and saved history.</li>
 <li><b>Fonts and random verses.</b> Your browser connects to Google Fonts and bible-api.com, which receive technical details such as your IP address.</li>
 <li><b>Visit counts.</b> We use Cloudflare Web Analytics, which does not use cookies, to count visits and measure page speed. It receives details such as the page visited, your browser, device type and country.</li>
+<li><b>App counts.</b> We count app installs and opens of the site and app. Each count holds only its type and time, with no name, email or verses. It is stored with Supabase, which receives technical details such as your IP address.</li>
 <li><b>Hosting.</b> This site is hosted on GitHub Pages, which logs visitors’ IP addresses for security.</li>
 </ul><button type="button" popovertarget="privacy" popovertargetaction="hide">Close</button></div>
 <div class="popup" id="about-pop" popover aria-labelledby="about-title"><h3 id="about-title">About Read Me When</h3><p>Read Me When gives you a Bible verse, either at random or chosen for how you feel. Mood verses come from a hand-picked list. “Random” can return any verse in the Bible, so some will make more sense when you read the whole chapter.</p><p>Verses are from the World English Bible (public domain).</p><button type="button" popovertarget="about-pop" popovertargetaction="hide">Close</button></div>
@@ -787,6 +789,39 @@ $('install').onclick=()=>{
     :'In Chrome or Edge, click the install icon in the address bar, or open the menu and choose to install this page. Some browsers can’t install apps.';
   $('howto').showPopover();
 };
+
+// Anonymous counts for the site owner: only a type and a time, never shown on the page
+const EVENTS='rmwEvents';
+let sending=false;
+// counts older than 29 days are dropped, because the database would refuse the whole batch
+const queued=()=>{try{return (JSON.parse(localStorage.getItem(EVENTS))||[]).filter(e=>Date.now()-Date.parse(e.at)<29*864e5)}catch(e){return []}};
+const keepQueue=q=>{try{localStorage.setItem(EVENTS,JSON.stringify(q.slice(-50)))}catch(e){}};
+async function sendCounts(){
+  const q=queued();
+  if(sending||!q.length||!navigator.onLine)return;
+  sending=true;
+  let sent=false;
+  try{
+    // the public key only, so a count is never tied to an account
+    const r=await fetch(SB+'/rest/v1/events',{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(q)});
+    if(r.ok){keepQueue(queued().slice(q.length));sent=true}
+  }catch(e){}
+  sending=false;
+  if(sent)sendCounts(); // anything added while this one was on its way
+}
+function count(type){keepQueue([...queued(),{type,at:new Date().toISOString()}]);sendCounts()}
+function countOpen(){
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  try{
+    const type=app?'app_open':'web_open';
+    if(!sessionStorage.getItem(type)){sessionStorage.setItem(type,'1');count(type)}
+    if(app&&!localStorage.getItem('rmwAppSeen')){localStorage.setItem('rmwAppSeen','1');count('app_first_open')}
+  }catch(e){}
+  sendCounts();
+}
+addEventListener('online',sendCounts);
+addEventListener('appinstalled',()=>count('install'));
+countOpen();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59ec2bb943074d32a00cf6a2f52e786b"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
